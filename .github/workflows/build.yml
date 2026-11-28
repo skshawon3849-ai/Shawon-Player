@@ -28,6 +28,31 @@ jobs:
         run: |
           unzip -o ShawonPlayer-Android-Project.zip -d .
       
+      - name: Fix Java Kotlin compatibility
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("ShawonPlayer/app/build.gradle.kts")
+          s = p.read_text()
+          old = "    }\n}\n\ndependencies {"
+          new = """    }
+
+              compileOptions {
+                  sourceCompatibility = JavaVersion.VERSION_17
+                  targetCompatibility = JavaVersion.VERSION_17
+              }
+
+              kotlinOptions {
+                  jvmTarget = "17"
+              }
+          }
+
+          dependencies {"""
+          if old not in s:
+              raise SystemExit("Could not find Android build config")
+          p.write_text(s.replace(old, new, 1))
+          PY
+          
       - name: Build APK
         run: |
           cd ShawonPlayer
