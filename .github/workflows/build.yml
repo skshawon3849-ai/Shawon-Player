@@ -4,8 +4,6 @@ name: Build Shawon Player APK
 on:
   workflow_dispatch:
   push:
-    paths:
-      - 'ShawonPlayer-Android-Project.zip'
 
 jobs:
   build:
